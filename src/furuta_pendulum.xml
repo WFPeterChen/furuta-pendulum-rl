@@ -1,0 +1,64 @@
+<mujoco model="furuta_pendulum">
+  <!--
+    Furuta / rotary inverted pendulum used in day18.
+
+    Coordinates:
+      qpos[0] = phi   : actuated rotary arm angle around the world z axis.
+      qpos[1] = theta : passive pendulum hinge angle; 0 is hanging down,
+                        pi is upright.
+
+    The pendulum hinge axis is aligned with the arm x axis, so the red rod
+    swings in the vertical plane perpendicular to the blue arm.
+  -->
+
+  <compiler angle="radian" coordinate="local" inertiafromgeom="true"/>
+  <option timestep="0.01" gravity="0 0 -9.81" integrator="RK4" iterations="20" ls_iterations="8"/>
+
+  <visual>
+    <global azimuth="135" elevation="-25"/>
+    <headlight diffuse="0.7 0.7 0.7" ambient="0.25 0.25 0.25" specular="0.2 0.2 0.2"/>
+  </visual>
+
+  <default>
+    <joint limited="false" damping="0.02" armature="0.001"/>
+    <geom contype="0" conaffinity="0" friction="0.8 0.1 0.1" density="500"/>
+    <default class="base">
+      <geom rgba="0.25 0.28 0.30 1"/>
+    </default>
+    <default class="arm">
+      <geom rgba="0.10 0.45 0.85 1"/>
+    </default>
+    <default class="pendulum">
+      <geom rgba="0.90 0.25 0.12 1"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <light name="key_light" pos="0 -3 4" dir="0 1 -1" diffuse="0.8 0.8 0.8"/>
+    <camera name="overview" pos="0.95 -1.10 0.65" xyaxes="0.76 0.65 0 -0.31 0.36 0.88"/>
+    <geom name="floor" type="plane" size="1.5 1.5 0.02" pos="0 0 -0.45" rgba="0.18 0.18 0.18 1"/>
+
+    <body name="base" pos="0 0 0">
+      <geom name="base_cylinder" class="base" type="cylinder" size="0.08 0.04"/>
+
+      <body name="arm" pos="0 0 0.05">
+        <!-- Actuated axis: rotary arm yaw. -->
+        <joint name="motor_hinge" type="hinge" axis="0 0 1" damping="0.35" armature="0.01" frictionloss="0.01"/>
+        <geom name="arm_bar" class="arm" type="capsule" fromto="0 0 0 0.32 0 0" size="0.018"/>
+        <geom name="arm_tip" class="arm" type="sphere" pos="0.32 0 0" size="0.028"/>
+
+        <body name="pendulum" pos="0.32 0 0">
+          <!-- Passive axis: underactuated rod pitch. -->
+          <joint name="pendulum_hinge" type="hinge" axis="1 0 0" damping="0.01" armature="0.0002" frictionloss="0.001"/>
+          <geom name="pendulum_rod" class="pendulum" type="capsule" fromto="0 0 0 0 0 -0.36" size="0.012"/>
+          <geom name="pendulum_bob" type="sphere" pos="0 0 -0.36" size="0.035" rgba="0.95 0.65 0.10 1"/>
+          <site name="pendulum_tip" pos="0 0 -0.36" size="0.01" rgba="1 1 0.2 1"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <motor name="arm_motor" joint="motor_hinge" ctrllimited="true" ctrlrange="-3 3" gear="1"/>
+  </actuator>
+</mujoco>
